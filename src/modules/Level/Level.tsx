@@ -28,7 +28,11 @@ import { mulberry32, pick } from "@/support/random";
 import { useGameStorage, useLevelStateStorage } from "@/support/useGameStorage";
 
 import type { HintMode } from "./autoMove";
-import { getAutoMoveCount } from "./autoMove";
+import {
+  getAutoMoveCount,
+  getSolutionStep,
+  playSolutionStep
+} from "./autoMove";
 import { ghostModeModifier } from "./ghostModeModifier";
 import { Tutorial } from "./Tutorial";
 import { WIN_SENTENCES } from "./winSentences";
@@ -110,8 +114,21 @@ export const Level: React.FC<Props> = ({
       initialLevelState.moves[i].to === move.to
   );
 
+  const solutionStep = getSolutionStep(
+    initialLevelState,
+    levelMoves.length,
+    levelState
+  );
+
+  // The level state updates slightly earlier than the list of moves, so the state
+  // can be a step ahead. Accept that too, to prevent the button from flickering.
+  const followsSolution =
+    solutionStep !== null ||
+    getSolutionStep(initialLevelState, levelMoves.length + 1, levelState) !==
+      null;
+
   const autoMoves =
-    usedAutoMoves === -1 || !movesInSync
+    usedAutoMoves === -1 || !movesInSync || !followsSolution
       ? 0
       : Math.max(0, autoMoveLimit - Math.max(levelMoves.length, 0));
 
@@ -181,12 +198,16 @@ export const Level: React.FC<Props> = ({
   );
 
   const move = useCallback(
-    (from: number, to: number) => {
+    (
+      from: number,
+      to: number,
+      applyMove = (state: LevelState) => moveBlocks(state, { from, to })
+    ) => {
       if (hintMode !== "off" && hintMode !== null && useStreak) {
         setStreak(0);
       }
       setLevelState((levelState) => {
-        let updatedLevelState = moveBlocks(levelState, { from, to });
+        let updatedLevelState = applyMove(levelState);
         if (keepRevealed) {
           // Detect revealed item on 'from' column, mark as revealed in
           // column, index fashion to 'reveal' fog
@@ -404,21 +425,19 @@ export const Level: React.FC<Props> = ({
         {autoMoves > 0 ? (
           <AutoMove
             onClick={() => {
-              const moveIndex = autoMoveLimit - autoMoves;
+              if (!solutionStep) return;
+              const { from, to, amount } = solutionStep;
+              const moveIndex = levelMoves.length;
               setUsedAutoMoves((a) => a + 1);
-              const nextMove = initialLevelState.moves[moveIndex];
-              if (nextMove) {
-                const selection = selectFromColumn(levelState, nextMove.from);
-                if (selection.length > 0) {
-                  setSelectStart({
-                    selection: [nextMove.from, selection.length],
-                    state: levelState
-                  });
-                }
-                setTimeout(() => {
-                  move(nextMove.from, nextMove.to);
-                }, 200);
-              }
+              setSelectStart({
+                selection: [from, amount],
+                state: levelState
+              });
+              setTimeout(() => {
+                move(from, to, (state) =>
+                  playSolutionStep(initialLevelState, moveIndex, state)
+                );
+              }, 200);
             }}
             autoMoves={autoMoves}
           />

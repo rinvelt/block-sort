@@ -60,12 +60,22 @@ export const selectFromColumn = (
   return result;
 };
 
-export const moveBlocks = (level: LevelState, move: Move): LevelState =>
+/**
+ * Moves the top blocks of the same kind to another column.
+ *
+ * @param maxAmount limits how many blocks are moved, by default all revealed
+ *   blocks of the same kind are moved.
+ */
+export const moveBlocks = (
+  level: LevelState,
+  move: Move,
+  maxAmount = Infinity
+): LevelState =>
   produce<LevelState>((draft) => {
     if (move.from === move.to) {
       return;
     }
-    const blocks = selectFromColumn(draft, move.from);
+    const blocks = selectFromColumn(draft, move.from).slice(0, maxAmount);
     if (blocks.length === 0) return;
     const amountToMove = canPlaceAmount(draft, move.to, blocks);
     const moving = draft.columns[move.from].blocks.splice(0, amountToMove);
