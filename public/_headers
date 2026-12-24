@@ -3,6 +3,8 @@
 #
 # static.cloudflareinsights.com is Cloudflare Web Analytics, which Cloudflare
 # adds to the page itself. Remove it here when Web Analytics is turned off.
+# Cloudflare's bot protection also adds an inline script, which this policy blocks.
+# That shows as an error in the browser console and does no harm.
 # data: is needed for small sounds and images that the build puts inside the code.
 
 /*
