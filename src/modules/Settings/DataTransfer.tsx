@@ -1,24 +1,13 @@
 import { useState, useTransition } from "react";
 import clsx from "clsx";
-import QRCode from "qrcode";
 
 import { TransparentButton } from "@/ui/TransparentButton/TransparentButton";
 
 import { version } from "@/../package.json";
-import { encryptData } from "@/support/dataTransfer";
 import { useWakeLock } from "@/support/useWakeLock";
 
-import { getGameData } from "./gameData";
+import { exportImageData } from "./exportImageData";
 import { DATA_VALIDITY_TIME, importImageData } from "./importImageData";
-
-const getEncryptedData = async (): Promise<string> => {
-  const data = await getGameData();
-  const binaryData = await encryptData(data);
-  const url = await QRCode.toDataURL([{ data: binaryData, mode: "byte" }], {
-    type: "image/png"
-  });
-  return url;
-};
 
 const DataTransfer: React.FC = () => {
   const [importErrors, setImportErrors] = useState<string | null>(null);
@@ -34,7 +23,7 @@ const DataTransfer: React.FC = () => {
   const handleData = () =>
     startTransition(async () => {
       try {
-        const data = await getEncryptedData();
+        const data = await exportImageData();
         setEncryptedDataPromise(data);
       } catch (ignoreError) {
         setImportErrors("Could not pack data");
