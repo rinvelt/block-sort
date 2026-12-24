@@ -143,6 +143,13 @@ describe(playSolutionStep, () => {
     expect(playSolutionStep(level, 3, regular)).toBe(regular);
   });
 
+  it("has no step when the current board has fewer columns", async () => {
+    const level = await createReportedLevel();
+    const smaller = { ...level, columns: level.columns.slice(0, 1) };
+
+    expect(getSolutionStep(level, 0, smaller)).toBeNull();
+  });
+
   it("does not play the same step twice", async () => {
     const level = await createReportedLevel();
     const once = playSolutionStep(level, 0, level);

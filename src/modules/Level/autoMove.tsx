@@ -68,6 +68,7 @@ type SolutionStep = Move & {
 };
 
 const hasSameBlocks = (a: LevelState, b: LevelState) =>
+  a.columns.length === b.columns.length &&
   a.columns.every(
     (column, i) =>
       column.blocks.length === b.columns[i].blocks.length &&
