@@ -50,7 +50,14 @@ export const LevelLoader: React.FC<Props> = ({
     0
   );
   const [storedLockedStage, setLockedStage] = useState(stage);
-  const lockedStage = Math.max(storedLockedStage, stage);
+  const maxStages = isMultiStageLevel(locked.levelSettings)
+    ? locked.levelSettings.stages.length
+    : 1;
+  // An imported game can contain a stage that this level does not have
+  const lockedStage = Math.min(
+    Math.max(storedLockedStage, stage),
+    maxStages - 1
+  );
 
   const [storedLevelType, , deleteLevelType] = useGameStorage(
     `${storagePrefix}levelType`,
@@ -62,10 +69,6 @@ export const LevelLoader: React.FC<Props> = ({
   const stageSettings = isMultiStageLevel(locked.levelSettings)
     ? locked.levelSettings.stages[lockedStage].settings
     : locked.levelSettings;
-
-  const maxStages = isMultiStageLevel(locked.levelSettings)
-    ? locked.levelSettings.stages.length
-    : 1;
 
   const stageSettingsString = JSON.stringify(stageSettings);
 

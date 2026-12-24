@@ -9,6 +9,12 @@ import { isValidGameData } from "./validateGameData";
 
 export const DATA_VALIDITY_TIME = 10; // minutes
 
+/**
+ * Larger images are scaled down before looking for the QR code, a huge image
+ * would freeze the game
+ */
+const MAX_IMAGE_SIZE = 4096;
+
 export const importImageData = async (
   file: File
 ): Promise<{ success: boolean; message: string }> =>
@@ -19,22 +25,26 @@ export const importImageData = async (
       URL.revokeObjectURL(url);
       resolve({ success: false, message: "Could not read image" });
     };
-    image.onload = async () => {
+    const readImage = async () => {
       URL.revokeObjectURL(url);
       // Create a canvas element
       const canvas = document.createElement("canvas");
-      canvas.width = image.width;
-      canvas.height = image.height;
+      const scale = Math.min(
+        1,
+        MAX_IMAGE_SIZE / Math.max(image.width, image.height)
+      );
+      canvas.width = Math.max(1, Math.floor(image.width * scale));
+      canvas.height = Math.max(1, Math.floor(image.height * scale));
 
       // Get the 2D drawing context
       const ctx = canvas.getContext("2d");
       if (ctx) {
         // Draw the image onto the canvas
-        ctx.drawImage(image, 0, 0);
+        ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
 
         // Get the ImageData object
-        const imageData = ctx.getImageData(0, 0, image.width, image.height);
-        const code = jsQR(imageData.data, image.width, image.height);
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const code = jsQR(imageData.data, canvas.width, canvas.height);
         if (code) {
           try {
             const data = await decryptData<DataFormat>(
@@ -50,7 +60,7 @@ export const importImageData = async (
               });
             }
             if (
-              age < 0 ||
+              !(age >= 0) || // also when the timestamp is not a number
               data.time !== data.timestamp ||
               !isValidGameData(data)
             ) {
@@ -98,6 +108,11 @@ export const importImageData = async (
           message: "Could not load image data"
         });
       }
+    };
+    image.onload = () => {
+      readImage().catch(() =>
+        resolve({ success: false, message: "Could not load image data" })
+      );
     };
     image.src = url;
   });

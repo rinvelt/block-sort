@@ -212,5 +212,26 @@ describe("game data transfer", () => {
       isValidGameData({ ...data, ld: { ...data.ld, m: [{ f: 0, t: 99 }] } })
     ).toBe(false);
     expect(isValidGameData({} as DataFormat)).toBe(false);
+
+    const withLevel = (change: object) =>
+      ({
+        ...data,
+        ld: { ...data.ld, s: { ...data.ld.s, ...change } }
+      }) as DataFormat;
+    const [firstColumn, ...otherColumns] = data.ld.s!.c;
+    expect(isValidGameData(withLevel({ w: 6 }))).toBe(true);
+    expect(isValidGameData(withLevel({ w: { a: 1 } }))).toBe(false);
+    expect(isValidGameData(withLevel({ s: "constructor" }))).toBe(false);
+    expect(
+      isValidGameData(withLevel({ m: Array(2001).fill({ f: 0, t: 1 }) }))
+    ).toBe(false);
+    expect(isValidGameData(withLevel({ c: Array(41).fill(firstColumn) }))).toBe(
+      false
+    );
+    expect(
+      isValidGameData(
+        withLevel({ c: [{ ...firstColumn, p: "x" }, ...otherColumns] })
+      )
+    ).toBe(false);
   });
 });
