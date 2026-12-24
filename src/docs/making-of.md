@@ -1,14 +1,10 @@
-_Written by Matthijs Groen, about the [original game](https://matthijsgroen.github.io/block-sort/). You are playing a modified version of it._
+_Written by Matthijs Groen, about the [original game](https://matthijsgroen.github.io/block-sort/). You are playing a modified version of it, so parts that don't apply here are left out._
 
 # Why I made Block Sort
 
 I like small puzzle games to play on my mobile, (because you can put them away easily as well). But I got really annoyed that a lot of them **force feed you advertisements**.
 
 To counter this I made my own puzzle game, as a progressive web app. This means you can install it on your mobile or desktop as an application, and play offline.
-
-After the game is offline ready, no requests should be outgoing except checking for updates of the game. So there is no tracking/reporting going on.
-
-_This also means I rely on old fashion email to get feedback, and that I have no idea how many people are playing!_
 
 ### Source code
 
