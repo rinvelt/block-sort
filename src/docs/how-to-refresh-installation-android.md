@@ -1,6 +1,6 @@
 # Refreshing the installation on Android
 
-On Android, there is always a single version of the game. If you would go to the [block sort website](https://matthijsgroen.github.io/block-sort/), It would reopen the PWA.
+On Android, there is always a single version of the game. If you would go to the [block sort website](https://blocks.rinvelt.com/), It would reopen the PWA.
 
 Storing your data as precaution:
 
@@ -10,7 +10,7 @@ Storing your data as precaution:
 
 Now you should be able to delete the current installation. If the system asks to keep the data, **keep** it.
 
-If you would now visit the [block sort website](https://matthijsgroen.github.io/block-sort/) again, an install prompt should appear.
+If you would now visit the [block sort website](https://blocks.rinvelt.com/) again, an install prompt should appear.
 
 The app is now re-installed and still has its data.
 

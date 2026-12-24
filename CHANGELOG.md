@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Modified version - 2026-12-24
+
+Changes made after the original version 1.45.3. The version number is kept, so
+that game data can be transferred from the original.
+
+### Fixed
+
+- Transferring game data keeps oversized columns working
+- Transferring game data keeps the current stage, and the blocks you already revealed
+- Importing a file that is not an image shows an error, instead of nothing
+- Quick changes after each other are all stored
+- If a level turns out to be broken, another one is created
+- Automove no longer gets stuck on levels that keep blocks revealed
+
 ## Version 1.45.3 - 2026-10-24
 
 ### Fixed

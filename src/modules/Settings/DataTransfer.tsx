@@ -1,111 +1,17 @@
 import { useState, useTransition } from "react";
 import clsx from "clsx";
-import jsQR from "jsqr-es6";
-import QRCode from "qrcode";
 
 import { TransparentButton } from "@/ui/TransparentButton/TransparentButton";
 
 import { version } from "@/../package.json";
-import { decryptData, encryptData } from "@/support/dataTransfer";
 import { useWakeLock } from "@/support/useWakeLock";
 
-import type { DataFormat } from "./gameData";
-import { getGameData, setGameData } from "./gameData";
-
-const DATA_VALIDITY_TIME = 10; // minutes
-
-const getEncryptedData = async (): Promise<string> => {
-  const data = await getGameData();
-  const binaryData = await encryptData(data);
-  const url = await QRCode.toDataURL([{ data: binaryData, mode: "byte" }], {
-    type: "image/png"
-  });
-  return url;
-};
-
-const importImageData = async (
-  file: File
-): Promise<{ success: boolean; message: string }> =>
-  new Promise((resolve) => {
-    const image = new Image();
-    image.onload = async () => {
-      // Create a canvas element
-      const canvas = document.createElement("canvas");
-      canvas.width = image.width;
-      canvas.height = image.height;
-
-      // Get the 2D drawing context
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        // Draw the image onto the canvas
-        ctx.drawImage(image, 0, 0);
-
-        // Get the ImageData object
-        const imageData = ctx.getImageData(0, 0, image.width, image.height);
-        const code = jsQR(imageData.data, image.width, image.height);
-        if (code) {
-          try {
-            const data = await decryptData<DataFormat>(
-              new Uint8Array(code.binaryData)
-            );
-
-            const age = (new Date().getTime() - data.timestamp) / 60_000;
-
-            if (data.version !== version) {
-              return resolve({
-                success: false,
-                message: `Version mismatch: ${data.version} vs. ${version}`
-              });
-            }
-            if (age < 0 || data.time !== data.timestamp) {
-              return resolve({
-                success: false,
-                message: "Data is invalid"
-              });
-            }
-            if (age > DATA_VALIDITY_TIME) {
-              return resolve({
-                success: false,
-                message:
-                  Math.ceil(age) > 90
-                    ? `Data is too old: ${Math.floor(age / 60)} hours`
-                    : `Data is too old: ${Math.ceil(age)} minutes`
-              });
-            }
-            const importLevel = data.l;
-            if (
-              confirm(
-                `You are about to import data\nat level ${importLevel + 1}. Continue?`
-              )
-            ) {
-              await setGameData(data);
-            } else {
-              return resolve({ success: false, message: "Import canceled" });
-            }
-
-            return resolve({ success: true, message: "" });
-          } catch (ignoreError) {
-            return resolve({
-              success: false,
-              message: "Could not unpack data"
-            });
-          }
-        } else {
-          return resolve({ success: false, message: "Could not read QR code" });
-        }
-      } else {
-        return resolve({
-          success: false,
-          message: "Could not load image data"
-        });
-      }
-    };
-    image.src = URL.createObjectURL(file);
-  });
+import { exportImageData } from "./exportImageData";
+import { DATA_VALIDITY_TIME, importImageData } from "./importImageData";
 
 const DataTransfer: React.FC = () => {
   const [importErrors, setImportErrors] = useState<string | null>(null);
-  const [importSuccess, setImportSuccess] = useState<boolean>(false);
+  const [importSuccess, setImportSuccess] = useState<string | null>(null);
   const [fileInputKey, setFileInputKey] = useState(0);
   const { requestWakeLock, releaseWakeLock } = useWakeLock();
 
@@ -117,7 +23,7 @@ const DataTransfer: React.FC = () => {
   const handleData = () =>
     startTransition(async () => {
       try {
-        const data = await getEncryptedData();
+        const data = await exportImageData();
         setEncryptedDataPromise(data);
       } catch (ignoreError) {
         setImportErrors("Could not pack data");
@@ -158,9 +64,9 @@ const DataTransfer: React.FC = () => {
           {importErrors && (
             <p className="text-sm font-bold text-red-600">{importErrors}</p>
           )}
-          {importSuccess && (
+          {importSuccess !== null && (
             <p className="text-sm font-bold text-green-900">
-              Data successfully imported
+              Data successfully imported. {importSuccess}
             </p>
           )}
           <label
@@ -176,16 +82,17 @@ const DataTransfer: React.FC = () => {
             <input
               id="dropzone-file"
               type="file"
+              accept="image/*"
               key={fileInputKey}
               className="hidden"
               onChange={async (event) => {
-                setImportSuccess(false);
+                setImportSuccess(null);
 
                 const file = event.target.files?.[0];
                 if (file) {
                   const { success, message } = await importImageData(file);
-                  setImportSuccess(success);
-                  setImportErrors(message);
+                  setImportSuccess(success ? message : null);
+                  setImportErrors(success ? null : message);
                 } else {
                   setImportErrors("No file selected");
                 }

@@ -32,14 +32,7 @@ export const ErrorScreen: React.FC<Props> = ({ onBack, levelNr, stageNr }) => {
           Error message: &quot;{error?.message}&quot;
         </p>
         <p className="my-4 max-w-[300px] text-center">
-          please e-mail me on{" "}
-          <a
-            href={`mailto:matthijsgroen@gmail.com?subject=[BlockSort]-Failed-to-generate-level-${levelNr + 1}-${stageNr + 1}&body=Error%20message:%20${encodeURIComponent(error?.message ?? "unknown")}`}
-            className="underline"
-          >
-            matthijs.groen@gmail.com
-          </a>{" "}
-          to notify me
+          Please go back and try the level again.
         </p>
       </div>
     </div>

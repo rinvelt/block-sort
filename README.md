@@ -4,7 +4,10 @@ A small mobile game where you need to sort blocks
 
 ## Where to play
 
-[https://matthijsgroen.github.io/block-sort/](https://matthijsgroen.github.io/block-sort/)
+[https://blocks.rinvelt.com/](https://blocks.rinvelt.com/)
+
+This is a modified version of [Block Sort by Matthijs Groen](https://github.com/matthijsgroen/block-sort).
+The original can be played at [https://matthijsgroen.github.io/block-sort/](https://matthijsgroen.github.io/block-sort/).
 
 To install on an iOS device:
 
@@ -37,8 +40,8 @@ yarn dev
 ```
 
 > [!NOTE]
-> This project uses _yarn pnp_. This means you need to install the
-> [ZipFS](https://marketplace.visualstudio.com/items?itemName=arcanis.vscode-zipfs) extension, and you possibly need to run `yarn dlx @yarnpkg/sdks`
+> Dependencies are installed in `node_modules`, using the Yarn version from
+> `package.json`. Run `corepack enable` once to get it.
 
 - Running tests: `yarn test`
 - Lint code: `yarn lint`
@@ -48,19 +51,19 @@ The game will use pre-created seeds to generate levels in a fast way on mobile (
 For all management around these seeds, check out:
 
 ```
-bin/level-seeds.ts --help
+yarn level-seeds --help
 ```
 
 To test all the seeds, and remove the invalid ones:
 
 ```
-bin/level-seeds.ts test
+yarn level-seeds test
 ```
 
 To generate missing seeds, run:
 
 ```
-bin/level-seeds.ts generate --all
+yarn generate-level-seeds
 ```
 
 Reading output of generation process:

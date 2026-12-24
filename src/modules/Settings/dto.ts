@@ -30,6 +30,10 @@ export type LevelStateDTO = {
      * padding top
      */
     p?: number;
+    /**
+     * oversized
+     */
+    o?: 1;
   }[];
   w?: number;
   m: MoveDTO[];
@@ -82,24 +86,28 @@ const numberToBlockType = (number: number): BlockType => {
   // }
 };
 
+export const toColumnsDTO = (columns: Column[]): LevelStateDTO["c"] =>
+  columns.map((c) => ({
+    b: c.blocks.map((b) => ({
+      c: blockTypeToNumber(b.blockType),
+      r: b.revealed !== false
+    })),
+    s: c.columnSize,
+    l: toLimitColorDTO(c.limitColor),
+    t: (
+      {
+        buffer: 0,
+        placement: 1,
+        inventory: 2
+      } satisfies Record<Column["type"], number>
+    )[c.type],
+    p: c.paddingTop,
+    o: c.oversized ? 1 : undefined
+  }));
+
 export const toLevelStateDTO = (state: LevelState): LevelStateDTO => {
   return {
-    c: state.columns.map((c) => ({
-      b: c.blocks.map((b) => ({
-        c: blockTypeToNumber(b.blockType),
-        r: !!b.revealed
-      })),
-      s: c.columnSize,
-      l: toLimitColorDTO(c.limitColor),
-      t: (
-        {
-          buffer: 0,
-          placement: 1,
-          inventory: 2
-        } satisfies Record<Column["type"], number>
-      )[c.type],
-      p: c.paddingTop
-    })),
+    c: toColumnsDTO(state.columns),
     m: toMoveDTO(state.moves),
     w: state.width,
     s: toSolverDTO(state.solver)
@@ -121,6 +129,47 @@ export const toSolverDTO = (
   return solverMapping[solver];
 };
 
+/**
+ * Exports of versions that did not transfer the oversized flag can be repaired:
+ * all regular placement columns of a level have the same size, so a larger
+ * placement column with a color limit is always an oversized one.
+ */
+const isOversized = (
+  column: LevelStateDTO["c"][number],
+  regularSize: number
+): boolean =>
+  column.o === 1 ||
+  (column.t === 1 && column.l !== undefined && column.s > regularSize);
+
+export const fromColumnsDTO = (dto: LevelStateDTO["c"]): Column[] => {
+  const regularSize = Math.min(...dto.filter((c) => c.t === 1).map((c) => c.s));
+  const oversizedColors = dto
+    .filter((c) => isOversized(c, regularSize))
+    .map((c) => c.l);
+
+  return dto.map<Column>((c) => {
+    const oversized = isOversized(c, regularSize);
+    return {
+      blocks: c.b.map((b) => ({
+        blockType: numberToBlockType(b.c),
+        revealed: b.r
+      })),
+      columnSize: c.s,
+      limitColor: fromLimitColorDTO(c.l),
+      type: (["buffer", "placement", "inventory"] satisfies Column["type"][])[
+        c.t
+      ],
+      locked:
+        c.t === 1 &&
+        c.b.length === c.s &&
+        c.b.every((b) => b.c === c.b[0].c) &&
+        (oversized || !oversizedColors.includes(c.b[0].c)),
+      paddingTop: c.p,
+      ...(oversized ? { oversized: true as const } : {})
+    };
+  });
+};
+
 export const fromLevelStateDTO = (dto: LevelStateDTO): LevelState => {
   const blockTypes = dto.c.reduce<BlockType[]>(
     (r, c) =>
@@ -137,19 +186,7 @@ export const fromLevelStateDTO = (dto: LevelStateDTO): LevelState => {
 
   return {
     blockTypes,
-    columns: dto.c.map<Column>((c) => ({
-      blocks: c.b.map((b) => ({
-        blockType: numberToBlockType(b.c),
-        revealed: b.r
-      })),
-      columnSize: c.s,
-      limitColor: fromLimitColorDTO(c.l),
-      type: (["buffer", "placement", "inventory"] satisfies Column["type"][])[
-        c.t
-      ],
-      locked: c.b.length === c.s && c.b.every((b) => b.c === c.b[0].c),
-      paddingTop: c.p
-    })),
+    columns: fromColumnsDTO(dto.c),
     moves: fromMoveDTO(dto.m),
     width: dto.w,
     solver: fromSolverDTO(dto.s)

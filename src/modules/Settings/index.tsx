@@ -9,6 +9,7 @@ import { TransparentButton } from "@/ui/TransparentButton/TransparentButton";
 
 import { version } from "@/../package.json";
 import { THEMES } from "@/featureFlags";
+import { SOURCE_URL } from "@/siteInfo";
 import { useGameStorage } from "@/support/useGameStorage";
 import { useWakeLock } from "@/support/useWakeLock";
 
@@ -140,7 +141,25 @@ export const Settings: React.FC<Props> = ({
             >
               Matthijs Groen
             </a>
-            , 2024-2026
+            , 2024-2026. This is a{" "}
+            <a
+              href={SOURCE_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="underline"
+            >
+              modified version
+            </a>
+            , licensed under{" "}
+            <a
+              href="https://creativecommons.org/licenses/by-nc-sa/4.0/"
+              target="_blank"
+              rel="noreferrer"
+              className="underline"
+            >
+              CC BY-NC-SA 4.0
+            </a>
+            .
           </p>
           <div className="flex flex-row justify-between">
             <TransparentButton onClick={() => setActiveTab("advanced")}>
@@ -185,17 +204,8 @@ export const Settings: React.FC<Props> = ({
             href={"https://buymeacoffee.com/matthijsgroen"}
             icon="coffee"
           >
-            Buy me a coffee
+            Buy the original author a coffee
           </TransparentButton>
-          <TransparentButton
-            href={`mailto:matthijs.groen@gmail.com?subject=[BlockSort]-Feedback`}
-            icon="mail"
-          >
-            Send feedback
-          </TransparentButton>
-          <p className="-mt-1 mb-1 select-none px-2 text-xs italic">
-            Comments, suggestions, just telling me if you like the game, etc...
-          </p>
           <TransparentButton
             onClick={() => {
               setActiveTab("data");

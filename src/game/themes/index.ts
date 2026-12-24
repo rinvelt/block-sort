@@ -20,20 +20,10 @@ import {
 } from "./winter";
 
 export type BlockTheme =
-  | "default"
-  | "halloween"
-  | "winter"
-  | "spring"
-  | "summer";
+  "default" | "halloween" | "winter" | "spring" | "summer";
 
 export type Particles =
-  | "ghosts"
-  | "snow"
-  | "pollen"
-  | "bubbles"
-  | "heavy-sweat"
-  | "sweat"
-  | "none";
+  "ghosts" | "snow" | "pollen" | "bubbles" | "heavy-sweat" | "sweat" | "none";
 
 export const getShapeMapping = (
   theme: BlockTheme

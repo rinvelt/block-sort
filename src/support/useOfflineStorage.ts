@@ -8,6 +8,7 @@ const isSetFunction = <T>(v: SetStateAction<T>): v is (prevValue: T) => T =>
 type Store = {
   getItem: <T>(key: string) => Promise<T | null>;
   setItem: <T>(key: string, value: T) => Promise<T | null>;
+  updateItem: <T>(key: string, update: (value: T | null) => T) => Promise<T>;
   removeItem: (key: string) => Promise<void>;
   subscribe: <T>(key: string, callback: (value: T) => void) => VoidFunction;
 };
@@ -23,20 +24,41 @@ const getStore = (storeName: string): Store => {
     });
     let subscribers: { key: string; callback: <T>(newValue: T) => void }[] = [];
 
+    // Changes to the same key wait for each other, so that an update never uses a
+    // value that is about to be replaced
+    const pending = new Map<string, Promise<unknown>>();
+    const enqueue = <T>(key: string, change: () => Promise<T>): Promise<T> => {
+      const previous = pending.get(key) ?? Promise.resolve();
+      const result = previous.then(change, change);
+      pending.set(key, result);
+      const cleanup = () => {
+        if (pending.get(key) === result) {
+          pending.delete(key);
+        }
+      };
+      result.then(cleanup, cleanup);
+      return result;
+    };
+
+    const write = async <T>(key: string, value: T) => {
+      await forage.setItem<T>(key, value);
+      subscribers.forEach((sub) => {
+        if (sub.key === key) {
+          sub.callback(value);
+        }
+      });
+      return value;
+    };
+
     const newStore: Store = {
       getItem: async <T>(key: string) => forage.getItem<T>(key),
-      setItem: async <T>(key: string, value: T) => {
-        await forage.setItem<T>(key, value);
-        subscribers.forEach((sub) => {
-          if (sub.key === key) {
-            sub.callback(value);
-          }
-        });
-        return value;
-      },
-      removeItem: async (key) => {
-        await forage.removeItem(key);
-      },
+      setItem: <T>(key: string, value: T) =>
+        enqueue(key, () => write<T>(key, value)),
+      updateItem: <T>(key: string, update: (value: T | null) => T) =>
+        enqueue(key, async () =>
+          write<T>(key, update(await forage.getItem<T>(key)))
+        ),
+      removeItem: (key) => enqueue(key, () => forage.removeItem(key)),
       subscribe: <T>(key: string, callback: (value: T) => void) => {
         subscribers.push({ key, callback } as {
           key: string;
@@ -116,10 +138,11 @@ export const useOfflineStorage = <T>(
   const setValue = useCallback(
     async (value: SetStateAction<T>) => {
       if (isSetFunction(value)) {
-        const previousValue = await store.getItem<T>(key);
-        const nextValue = value(previousValue ?? localState);
-        setLocalState(nextValue); // Optimistic
-        await store.setItem<T>(key, nextValue);
+        const nextValue = await store.updateItem<T>(key, (previousValue) => {
+          const nextValue = value(previousValue ?? localState);
+          setLocalState(nextValue); // Optimistic
+          return nextValue;
+        });
         setLocalState(nextValue);
       } else {
         setLocalState(value); // Optimistic

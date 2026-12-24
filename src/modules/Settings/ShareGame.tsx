@@ -4,6 +4,8 @@ import QRCode from "qrcode";
 
 import { TransparentButton } from "@/ui/TransparentButton/TransparentButton";
 
+import { GAME_URL } from "@/siteInfo";
+
 type Props = {
   onBack: VoidFunction;
 };
@@ -25,7 +27,7 @@ export const ShareGame: FC<Props> = ({ onBack }) => {
   const url = QRCode.toDataURL(
     [
       {
-        data: encoder.encode("https://matthijsgroen.github.io/block-sort/"),
+        data: encoder.encode(GAME_URL),
         mode: "byte"
       }
     ],
@@ -52,7 +54,7 @@ export const ShareGame: FC<Props> = ({ onBack }) => {
               try {
                 await navigator.share({
                   title: "Block Sort",
-                  url: "https://matthijsgroen.github.io/block-sort/",
+                  url: GAME_URL,
                   text: "A block sorting puzzle game, without ads or tracking. Becomes very challenging, with different level types and seasonal themes."
                 });
               } catch (ignoreError) {

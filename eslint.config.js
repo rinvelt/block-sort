@@ -3,7 +3,7 @@ import eslintConfigPrettier from "eslint-config-prettier";
 import * as importPlugin from "eslint-plugin-import";
 import eslintPluginPrettierRecommended from "eslint-plugin-prettier/recommended";
 import pluginReact from "eslint-plugin-react";
-import reactCompiler from "eslint-plugin-react-compiler";
+import reactHooks from "eslint-plugin-react-hooks";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import unusedImports from "eslint-plugin-unused-imports";
 import globals from "globals";
@@ -12,10 +12,20 @@ import tseslint from "typescript-eslint";
 export default [
   {
     plugins: {
-      "react-compiler": reactCompiler
+      "react-hooks": reactHooks
     },
     rules: {
-      "react-compiler/react-compiler": "error"
+      ...reactHooks.configs.recommended.rules,
+      // Were not checked before, existing code does not follow these (yet)
+      "react-hooks/exhaustive-deps": "off",
+      "react-hooks/set-state-in-effect": "off"
+    }
+  },
+  {
+    // Hooks in the render function of a story are supported by Storybook
+    files: ["**/*.stories.tsx"],
+    rules: {
+      "react-hooks/rules-of-hooks": "off"
     }
   },
   { files: ["**/*.{js,mjs,cjs,ts,jsx,tsx}"] },

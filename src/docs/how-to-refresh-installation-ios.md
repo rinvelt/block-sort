@@ -2,7 +2,7 @@
 
 On iOS, you can actually have multiple versions of the same Progressive Web App next to each other. In this case that is beneficial, because you can check if all data is properly transferred before you remove the old version.
 
-1. Visit the [block sort website](https://matthijsgroen.github.io/block-sort/) in your browser.
+1. Visit the [block sort website](https://blocks.rinvelt.com/) in your browser.
 2. Press share _(From the browser interface, not the game!)_.
 3. Add to home screen
 

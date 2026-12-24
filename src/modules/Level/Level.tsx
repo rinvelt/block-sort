@@ -110,8 +110,8 @@ export const Level: React.FC<Props> = ({
 
   const movesInSync = levelMoves.every(
     (move, i) =>
-      initialLevelState.moves[i].from === move.from &&
-      initialLevelState.moves[i].to === move.to
+      initialLevelState.moves[i]?.from === move.from &&
+      initialLevelState.moves[i]?.to === move.to
   );
 
   const solutionStep = getSolutionStep(
