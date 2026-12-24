@@ -32,6 +32,15 @@ To install on an iOS device:
 
 7. 🌶️ Hot levels - Multi stage hard levels, but a lot spicier!
 
+## Hosting
+
+The game is hosted as a Cloudflare Worker (`wrangler.jsonc`) that serves the built files.
+A push to `main` builds and publishes it, other branches get a test address.
+Caching and security headers are in `public/_headers`.
+
+- Try the production build locally, with those headers: `yarn preview`
+- Publish by hand: `yarn deploy`
+
 ## Development setup
 
 ```

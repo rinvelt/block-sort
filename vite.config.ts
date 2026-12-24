@@ -81,7 +81,6 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src")
     }
   },
-  base: "/block-sort/",
   build: {
     target: "esnext",
     cssMinify: "esbuild"
