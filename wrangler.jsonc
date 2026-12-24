@@ -20,6 +20,25 @@
   // One public address only, so progress can't end up under a second one.
   "workers_dev": false,
 
+  // Logs, traces and issues only cover requests that run the script, so requests
+  // for files that don't exist. Playing the game is not logged. The logs can hold
+  // a visitor's IP address, and Cloudflare keeps them for up to 7 days.
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": { "enabled": true },
+    "traces": { "enabled": true },
+    "issues": { "enabled": true }
+  },
+
+  // Only affects where the script runs. Game files always come from the location
+  // nearest to the player.
+  "placement": { "mode": "smart" },
+
+  // "cache" (Workers Cache) is left out on purpose. Cloudflare already caches the
+  // game files, and public/_headers sets the browser cache. Turning it on would
+  // make every request for a game file count towards the Worker request allowance.
+
   // Test addresses for branches, made by "wrangler preview".
   "preview_urls": true,
   "previews": {}
