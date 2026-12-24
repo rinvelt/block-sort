@@ -16,13 +16,13 @@
     "lint": "eslint . --report-unused-disable-directives --max-warnings 0",
     "preview": "yarn build && vite preview",
     "test": "vitest",
-    "test:performance": "bin/test-performance.ts",
     "check-types": "tsc --noEmit",
     "pwa-assets-generation": "pwa-assets-generation",
     "storybook": "storybook dev -p 6007",
     "build-storybook": "storybook build",
-    "generate-level-seeds": "bin/generate-level-seeds.ts run",
-    "verify-level-seeds": "bin/generate-level-seeds.ts verify"
+    "generate-level-seeds": "tsx bin/level-seeds.ts generate --all",
+    "verify-level-seeds": "tsx bin/level-seeds.ts verify --all",
+    "level-seeds": "tsx bin/level-seeds.ts"
   },
   "dependencies": {
     "@mdx-js/rollup": "^3.1.1",
@@ -33,7 +33,7 @@
     "pako": "^2.1.0",
     "qrcode": "^1.5.4",
     "react": "^19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "^19.2.4"
   },
   "devDependencies": {
     "@babel/core": "^7.29.0",
@@ -41,6 +41,8 @@
     "@eslint/compat": "^2.0.4",
     "@eslint/js": "^10.0.1",
     "@rolldown/plugin-babel": "^0.2.2",
+    "@rollup/plugin-commonjs": "^29.1.2",
+    "@rollup/plugin-node-resolve": "^16.1.0",
     "@storybook/addon-docs": "^10.3.4",
     "@storybook/addon-links": "^10.3.4",
     "@storybook/react-vite": "^10.3.4",
@@ -67,7 +69,6 @@
     "eslint-plugin-import": "^2.32.0",
     "eslint-plugin-prettier": "^5.5.5",
     "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-compiler": "^19.1.0-rc.1-rc-af1b7da-20250421",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "eslint-plugin-simple-import-sort": "^12.1.1",
@@ -81,8 +82,6 @@
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.6.9",
     "rollup": "^4.60.1",
-    "rollup-plugin-commonjs": "^10.1.0",
-    "rollup-plugin-node-resolve": "^5.2.0",
     "rollup-plugin-typescript2": "^0.37.0",
     "storybook": "^10.3.4",
     "tailwindcss": "^3.4.15",
@@ -96,8 +95,7 @@
     "workbox-window": "^7.4.0"
   },
   "resolutions": {
-    "sharp": "0.32.6",
-    "sharp-ico": "0.1.5"
+    "glob": "^15.0.10"
   },
   "packageManager": "yarn@4.10.3",
   "eslintConfig": {

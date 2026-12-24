@@ -1,3 +1,5 @@
+_Written by Matthijs Groen, about the [original game](https://matthijsgroen.github.io/block-sort/). You are playing a modified version of it._
+
 # Why I made Block Sort
 
 I like small puzzle games to play on my mobile, (because you can put them away easily as well). But I got really annoyed that a lot of them **force feed you advertisements**.

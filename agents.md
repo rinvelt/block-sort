@@ -4,7 +4,7 @@ This file provides AI coding agents with the context needed to work effectively 
 
 ## Project Overview
 
-**Block Sort** is a mobile-first browser puzzle game distributed as a **Progressive Web App (PWA)**, live at `https://matthijsgroen.github.io/block-sort/`. Players sort stacked coloured blocks into columns so each column contains only one colour. A column is "locked" (completed) when it is full of a single colour.
+**Block Sort** is a mobile-first browser puzzle game distributed as a **Progressive Web App (PWA)**, live at `https://blocks.rinvelt.com/` (set in `src/siteInfo.ts`). Players sort stacked coloured blocks into columns so each column contains only one colour. A column is "locked" (completed) when it is full of a single colour.
 
 Key features:
 
@@ -32,7 +32,7 @@ Key features:
 | Component Explorer | Storybook                                                                                     |
 | Linting            | ESLint (TypeScript-ESLint, react-compiler, simple-import-sort, unused-imports, prettier)      |
 | Formatting         | Prettier + `prettier-plugin-tailwindcss`                                                      |
-| Package manager    | Yarn (PnP / Zero-installs)                                                                    |
+| Package manager    | Yarn (`node_modules` linker)                                                                    |
 | Persistence        | `localforage` abstracted behind `useOfflineStorage` pub/sub hook                              |
 | PRNG               | Custom `mulberry32` seeded PRNG (`src/support/random.ts`)                                     |
 | Data encoding      | BSON + pako (deflate) + AES-CTR (Web Crypto API) for game-save export/import                  |
@@ -260,7 +260,7 @@ type LevelModifiers = {
 
 ```bash
 # Setup
-yarn install          # Install dependencies (Yarn PnP)
+yarn install          # Install dependencies
 
 # Development
 yarn dev              # Start Vite dev server (hot reload)
@@ -279,15 +279,13 @@ yarn preview          # Build then serve dist/ locally
 yarn generate-level-seeds   # Generate missing seeds
 yarn verify-level-seeds     # Verify existing seeds still produce valid levels
 # Or use the full CLI for more options:
-npx tsx bin/level-seeds.ts --help
-npx tsx bin/level-seeds.ts test           # Remove invalid seeds
-npx tsx bin/level-seeds.ts generate --all # Generate all missing seeds
+yarn level-seeds --help
+yarn level-seeds test           # Remove invalid seeds
+yarn level-seeds generate --all # Generate all missing seeds
 
 # Worker bundle
 yarn build:worker     # Rollup: build dist/worker.js for Node.js seed generation
 ```
-
-> **Yarn PnP note:** This project uses Yarn PnP (Zero-installs). For IDE support, install the [ZipFS](https://marketplace.visualstudio.com/items?itemName=arcanis.vscode-zipfs) extension and run `yarn dlx @yarnpkg/sdks`.
 
 ---
 
@@ -369,7 +367,7 @@ Run a single test file: `yarn test src/game/actions.spec.ts`
 | Change level loading logic          | `src/modules/Level/LevelLoader.tsx`                                            |
 | Change persistent storage           | `src/support/useOfflineStorage.ts` + `src/support/useGameStorage.ts`           |
 | Add a new storage migration         | `src/support/migration/` + `src/support/migrateLevelState.ts`                  |
-| Regenerate seeds after logic change | `npx tsx bin/level-seeds.ts generate --all`                                    |
+| Regenerate seeds after logic change | `yarn level-seeds generate --all`                                    |
 | Add a new UI component              | `src/ui/` — keep it dumb (no game logic), use Tailwind                         |
 | Add a new settings option           | `src/modules/Settings/` + `src/support/useGameStorage.ts`                      |
 
@@ -377,7 +375,7 @@ Run a single test file: `yarn test src/game/actions.spec.ts`
 
 ## Gotchas & Important Notes
 
-1. **`src/data/levelSeeds.ts` is auto-generated.** Never edit it manually. After changing level generation logic, run `npx tsx bin/level-seeds.ts test` to remove invalid seeds and `npx tsx bin/level-seeds.ts generate --all` to regenerate.
+1. **`src/data/levelSeeds.ts` is auto-generated.** Never edit it manually. After changing level generation logic, run `yarn level-seeds test` to remove invalid seeds and `yarn level-seeds generate --all` to regenerate.
 
 2. **`src/game/` must be React-free.** No React imports, no hooks, no JSX in this folder. It is pure TypeScript domain logic.
 
@@ -391,7 +389,7 @@ Run a single test file: `yarn test src/game/actions.spec.ts`
 
 7. **Block animation is imperative.** `useBlockAnimation` creates temporary `div` elements at `document.body` to animate moves. Don't try to replicate this with CSS transitions on React state.
 
-8. **Yarn PnP.** Running `node` scripts directly may fail. Use `yarn node` or `npx tsx` for TypeScript scripts. The bin CLI uses `tsx` under the hood.
+8. **TypeScript scripts.** The bin CLI is TypeScript and runs through `tsx`, use `yarn level-seeds`.
 
 9. **React Compiler is active.** ESLint will flag violations of React Compiler rules. Don't add manual `useMemo`/`useCallback` where the compiler already handles memoisation.
 

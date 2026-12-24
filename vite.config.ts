@@ -6,13 +6,17 @@ import type { Plugin } from "vite";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+import { GAME_URL, SOURCE_URL } from "./src/siteInfo";
 import info from "./package.json";
 
 const htmlPlugin = () => {
   return {
     name: "html-transform",
     transformIndexHtml(html: string) {
-      return html.replace(/APP_VERSION/, info.version);
+      return html
+        .replaceAll("APP_VERSION", info.version)
+        .replaceAll("GAME_URL", GAME_URL)
+        .replaceAll("SOURCE_URL", SOURCE_URL);
     }
   };
 };
@@ -22,9 +26,7 @@ export default defineConfig({
   plugins: [
     {
       enforce: "pre",
-      ...(mdx({
-        /* jsxImportSource: …, otherOptions… */
-      }) as Plugin)
+      ...(mdx({/* jsxImportSource: …, otherOptions… */}) as Plugin)
     },
     react(),
     babel({ presets: [reactCompilerPreset()] }),

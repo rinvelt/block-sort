@@ -4,12 +4,7 @@ import { WoodButton } from "../WoodButton/WoodButton";
 
 import styles from "./TopButton.module.css";
 type ButtonType =
-  | "restart"
-  | "back"
-  | "settings"
-  | "close"
-  | "install"
-  | "help";
+  "restart" | "back" | "settings" | "close" | "install" | "help";
 
 type Props = {
   onClick?: VoidFunction;
