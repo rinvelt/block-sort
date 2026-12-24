@@ -55,7 +55,7 @@ export const ShareGame: FC<Props> = ({ onBack }) => {
                 await navigator.share({
                   title: "Block Sort",
                   url: GAME_URL,
-                  text: "A block sorting puzzle game, without ads or tracking. Becomes very challenging, with different level types and seasonal themes."
+                  text: "A block sorting puzzle game, without ads. Becomes very challenging, with different level types and seasonal themes."
                 });
               } catch (ignoreError) {
                 // Nothing to do, user probably canceled the share
