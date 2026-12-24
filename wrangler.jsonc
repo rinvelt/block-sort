@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "block-sort",
+  "compatibility_date": "2026-12-24",
+
+  // The game runs entirely in the browser. Its files are served as static
+  // assets, which is free and runs no code. The script only answers requests
+  // for files that don't exist. Do not turn on the "single-page-application"
+  // fallback: it would answer a missing file under /assets/ with index.html,
+  // and browsers would keep that for a year.
+  "main": "./worker/index.ts",
+  "assets": {
+    "directory": "./dist"
+  },
+
+  // Players' progress is stored in the browser under this address. Moving the
+  // game to another address leaves that progress behind.
+  "routes": [{ "pattern": "blocks.rinvelt.com", "custom_domain": true }],
+
+  // One public address only, so progress can't end up under a second one.
+  "workers_dev": false,
+
+  // Test addresses for branches, made by "wrangler preview".
+  "preview_urls": true,
+  "previews": {}
+}

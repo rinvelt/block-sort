@@ -104,8 +104,10 @@ Key features:
 ├── bin/
 │   └── level-seeds.ts             # CLI for generating/verifying/testing the seed database
 │
-├── public/                        # Static assets (PWA icons, manifest helpers)
-├── vite.config.ts                 # Vite config (PWA, MDX, path alias @/, base /block-sort/)
+├── worker/                        # Cloudflare Worker script, only runs for missing files
+├── public/                        # Static assets (PWA icons) and _headers (response headers)
+├── vite.config.ts                 # Vite config (PWA, MDX, path alias @/, served from /)
+├── wrangler.jsonc                 # Cloudflare Worker (hosting)
 ├── vitest.config.ts               # Vitest config (merges vite config, jsdom environment)
 ├── tsconfig.json                  # TypeScript strict config (ESNext, paths alias @/)
 ├── tsconfig.node.json             # TypeScript config for Node.js tooling (bin/, rollup)
@@ -251,7 +253,7 @@ type LevelModifiers = {
 | `src/modules/Level/Level.tsx`                    | Main gameplay component; input handling and play-state machine           |
 | `src/support/useOfflineStorage.ts`               | Storage backbone — essential for any persistence work                    |
 | `src/data/levelSeeds.ts`                         | Auto-generated seed cache — **never edit manually**                      |
-| `vite.config.ts`                                 | Configures PWA, MDX, `@/` alias, base path `/block-sort/`                |
+| `vite.config.ts`                                 | Configures PWA, MDX, `@/` alias                                          |
 | `bin/level-seeds.ts`                             | Primary CLI for seed database maintenance                                |
 
 ---
@@ -273,7 +275,8 @@ yarn check-types      # tsc --noEmit type check
 
 # Production
 yarn build            # tsc type-check + vite build → dist/
-yarn preview          # Build then serve dist/ locally
+yarn preview          # Build then serve dist/ locally with wrangler, including _headers
+yarn deploy           # Build and publish by hand; normally a push to main does this
 
 # Seed management (run after changing level generation logic)
 yarn generate-level-seeds   # Generate missing seeds
@@ -393,4 +396,6 @@ Run a single test file: `yarn test src/game/actions.spec.ts`
 
 9. **React Compiler is active.** ESLint will flag violations of React Compiler rules. Don't add manual `useMemo`/`useCallback` where the compiler already handles memoisation.
 
-10. **`localforage` is async.** `useOfflineStorage` handles optimistic updates (React state is updated immediately; persistence is async). Don't assume storage reads are synchronous.
+10. **Hosting is a Cloudflare Worker.** `wrangler.jsonc` serves `dist/` as static assets, `worker/index.ts` only answers requests for missing files, and `public/_headers` sets caching and the Content Security Policy. A new external script, font, image or API is blocked until it is allowed there. Files outside `/assets/` must never get long cache times, `sw.js` in particular.
+
+11. **`localforage` is async.** `useOfflineStorage` handles optimistic updates (React state is updated immediately; persistence is async). Don't assume storage reads are synchronous.
